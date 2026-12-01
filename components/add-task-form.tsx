@@ -7,7 +7,8 @@ import type { Member } from "@/lib/sample-data";
 type AddTaskFormProps = {
   members: Member[];
   onCancel: () => void;
-  onSave: (task: { title: string; ownerId: string; dueDate: string }) => void;
+  // Allow the caller to finish the database insert before the form closes.
+  onSave: (task: { title: string; ownerId: string; dueDate: string }) => Promise<void>;
 };
 
 const fieldClassName =
@@ -16,9 +17,16 @@ const fieldClassName =
 export function AddTaskForm({ members, onCancel, onSave }: AddTaskFormProps) {
   const [titleError, setTitleError] = useState("");
   const [ownerError, setOwnerError] = useState("");
+  // Track the Supabase save operation so the submit button cannot be tapped twice.
+  const [isSaving, setIsSaving] = useState(false);
+  // Keep failed database writes visible on the form for correction or retry.
+  const [saveError, setSaveError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Validate the form and wait for the caller's Supabase insert to finish.
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Prevent duplicate inserts while a previous submission is pending.
+    if (isSaving) return;
     const formData = new FormData(event.currentTarget);
     const title = String(formData.get("title") ?? "").trim();
     const ownerId = String(formData.get("ownerId") ?? "");
@@ -34,7 +42,20 @@ export function AddTaskForm({ members, onCancel, onSave }: AddTaskFormProps) {
       return;
     }
 
-    onSave({ title, ownerId, dueDate });
+    // Clear an earlier save failure before retrying.
+    setSaveError("");
+    // Mark the form busy while the task is persisted.
+    setIsSaving(true);
+    try {
+      // Wait until the meeting page confirms that Supabase saved the task.
+      await onSave({ title, ownerId, dueDate });
+    } catch (error) {
+      // Surface the returned database message instead of hiding the failure.
+      setSaveError(error instanceof Error ? error.message : "Unable to save the task.");
+    } finally {
+      // Re-enable submission after either success or failure.
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -76,10 +97,13 @@ export function AddTaskForm({ members, onCancel, onSave }: AddTaskFormProps) {
           <input id="task-due-date" name="dueDate" type="date" required className={fieldClassName} />
         </div>
 
-        <p className="text-xs leading-5 text-neutral-600">This sample meeting is temporary. Changes are lost when you refresh.</p>
+        {/* Show Supabase insert failures without changing the form layout. */}
+        {saveError && <p role="alert" className="text-sm text-red-700">{saveError}</p>}
+        {/* Explain the new persisted behavior in the existing form helper text. */}
+        <p className="text-xs leading-5 text-neutral-600">New tasks are saved to this meeting.</p>
         <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" className="h-11 rounded-lg border-2 border-neutral-900 bg-white px-5 text-neutral-950" onClick={onCancel}>Cancel</Button>
-          <Button type="submit" className="h-11 rounded-lg bg-neutral-900 px-5 text-white hover:bg-neutral-700">Add task</Button>
+          <Button type="button" variant="outline" className="h-11 rounded-lg border-2 border-neutral-900 bg-white px-5 text-neutral-950" onClick={onCancel} disabled={isSaving}>Cancel</Button>
+          <Button type="submit" className="h-11 rounded-lg bg-neutral-900 px-5 text-white hover:bg-neutral-700" disabled={isSaving}>{isSaving ? "Saving..." : "Add task"}</Button>
         </div>
       </form>
     </section>

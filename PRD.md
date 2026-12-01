@@ -163,9 +163,9 @@ What the app stores or sends.
 - **Task:** Unique identifier, meeting page, title, owner (or unassigned after
   member removal), due date, status
   (`open` or `done`), and created/updated timestamps.
-- **Member:** Unique identifier, display name, meeting page, and optional
-  contact information. Authentication and full profiles are not required for
-  the MVP.
+- **Member:** Unique identifier, display name, and optional contact
+  information. Members belong to a global roster shared across meetings.
+  Authentication and full profiles are not required for the MVP.
 
 The app sends member, task, and status updates to the server and returns the
 current shared task list to viewers. Member-specific URLs may use a query

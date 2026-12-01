@@ -19,3 +19,22 @@
   owner position.
 - **2026-11-24:** Enabled changing assigned members directly from the task
   board using the member selector.
+- **2026-12-01:** Installed the Supabase JavaScript library and added a shared
+  Supabase client in `lib/supabase.ts` that reads the public URL and publishable
+  key from `.env.local`.
+- **2026-12-01:** Replaced the home screen's initial sample task list with tasks
+  loaded from the Supabase `tasks` table while preserving the existing layout.
+- **2026-12-01:** Changed the home screen into a Supabase meeting directory and
+  added a dynamic meeting task page that loads members and tasks by
+  `meeting_id`.
+- **2026-12-01:** Improved meeting-page Supabase error reporting to identify
+  whether loading the meeting, its members, or its tasks failed and show the
+  returned database error.
+- **2026-12-01:** Updated the member model to use a global roster without
+  `meeting_id`, and removed the obsolete member filter from meeting-page loads.
+- **2026-12-01:** Connected the Add task form to insert new meeting tasks into
+  Supabase and return to the task board only after a successful save.
+- **2026-12-01:** Normalized Supabase member and task-owner IDs to strings so
+  selected member IDs pass the Add task form's membership validation.
+- **2026-12-01:** Let Supabase generate new task IDs and prevent assigning
+  locally added, unsaved members to persisted tasks.

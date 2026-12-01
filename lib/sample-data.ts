@@ -21,8 +21,6 @@ export type Member = {
   id: string;
   /** Fictional display name shown on the meeting page. */
   displayName: string;
-  /** Identifier of the meeting this member belongs to. */
-  meetingId: string;
   /** Optional contact information; omitted from these public examples. */
   contactInformation?: string;
 };
@@ -56,9 +54,9 @@ export const sampleMeeting: Meeting = {
 };
 
 export const sampleMembers: Member[] = [
-  { id: "member-example-1", displayName: "Member A", meetingId: sampleMeeting.id },
-  { id: "member-example-2", displayName: "Member B", meetingId: sampleMeeting.id },
-  { id: "member-example-3", displayName: "Member C", meetingId: sampleMeeting.id },
+  { id: "member-example-1", displayName: "Member A" },
+  { id: "member-example-2", displayName: "Member B" },
+  { id: "member-example-3", displayName: "Member C" },
 ];
 
 export const sampleTasks: Task[] = [
